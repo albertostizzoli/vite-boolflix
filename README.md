@@ -5,7 +5,7 @@ Un clone di Netflix fatto con Vue 3 e Vite, che usa le API di [The Movie Databas
 ## Cosa fa
 
 - **Profili** con scelta all'avvio, creazione di nuovi profili e profili per bambini (solo Animazione e Famiglia). I profili si salvano nel browser.
-- **Home** con banner (e trailer in autoplay muto), righe orizzontali scorrevoli, righe per genere e "Continua a guardare" (simulato: gli ultimi titoli aperti).
+- **Home** con carosello automatico dei titoli di tendenza, righe orizzontali scorrevoli, righe per genere e "Continua a guardare" (simulato: gli ultimi titoli aperti).
 - **Pagine** Serie TV, Film (filtri per genere e ordinamento), Nuovi e popolari, Sfoglia per lingua e La mia lista, con scroll infinito.
 - **Ricerca live** su film e serie insieme, con filtro per tipo e ordinamento.
 - **Dettaglio** in una modale con trailer, cast, generi, durata o stagioni e titoli simili. Il titolo aperto sta nella URL (`?titolo=movie-123`), quindi il link si può condividere e "indietro" chiude la modale.

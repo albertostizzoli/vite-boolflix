@@ -1,7 +1,7 @@
 <template>
     <div>
-        <HeroBanner v-if="hero" :item="hero" />
-        <div class="rows" :class="{ 'with-hero': hero }">
+        <HeroCarousel v-if="heroItems.length" :items="heroItems" />
+        <div class="rows" :class="{ 'with-hero': heroItems.length }">
             <RowSection v-if="store.activeProfile.recent.length" title="Continua a guardare"
                 :items="store.activeProfile.recent" :showProgress="true" />
             <ApiRow v-for="row in rows" :key="row.title" :title="row.title" :endpoint="row.endpoint"
@@ -14,21 +14,21 @@
 import { store } from '../data/store.js';
 import { fetchList, isCancel } from '../data/api.js';
 import { HOME_GENRE_ROWS } from '../data/constants.js';
-import HeroBanner from '../components/main/HeroBanner.vue';
+import HeroCarousel from '../components/main/HeroCarousel.vue';
 import RowSection from '../components/main/RowSection.vue';
 import ApiRow from '../components/main/ApiRow.vue';
 
 export default {
     name: 'HomeView',
     components: {
-        HeroBanner,
+        HeroCarousel,
         RowSection,
         ApiRow,
     },
     data() {
         return {
             store,
-            hero: null,
+            heroItems: [],
             controller: null,
         }
     },
@@ -73,9 +73,10 @@ export default {
                 type: kids ? 'movie' : null,
             })
                 .then(({ items }) => {
-                    // un titolo a caso tra i primi che hanno un'immagine di sfondo
-                    const candidates = items.filter((item) => item.backdrop).slice(0, 5)
-                    this.hero = candidates[Math.floor(Math.random() * candidates.length)] || null
+                    // i 5 titoli del momento che hanno immagine di sfondo e trama (se non bastano, anche senza trama)
+                    const withBackdrop = items.filter((item) => item.backdrop)
+                    const complete = withBackdrop.filter((item) => item.plot)
+                    this.heroItems = (complete.length >= 3 ? complete : withBackdrop).slice(0, 5)
                 })
                 .catch((err) => {
                     // il banner è un extra: se non carica, la home funziona lo stesso
