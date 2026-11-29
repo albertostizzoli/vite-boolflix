@@ -1,48 +1,46 @@
 <template>
-    <body>
+    <div class="login">
         <main class="container">
             <h1 class="text-light text-center">
                 Chi sta guardando Boolflix?
             </h1>
-            <section class="row justify-content-center ">
-                <div class="profile m-4 col-3 d-flex flex-column align-items-center" @click="$emit('showApp'), store.profileIndex = profile.id - 1" v-for="(profile, index) in store.listProfiles" :key="index" >
+            <section class="d-flex flex-wrap justify-content-center">
+                <button class="profile" v-for="profile in store.listProfiles" :key="profile.id"
+                    @click="selectProfile(profile.id)">
                     <div class="profile-image">
                         <img class="w-100" :src="profile.profilePic" :alt="profile.descriptionPic">
                     </div>
-                    <div class="my-text-color mt-2">{{ profile.name }}</div>
-                </div>
-                <div class="profile m-4 col-3 d-flex flex-column align-items-center">
-                    <button class="btn p-0" @click="showPopup = true">
-                        <div class="profile-image">
-                            <i class="fa-solid fa-circle-plus my-text-color"></i>
-                        </div>
-                        <div class="my-text-color mt-2">Aggiungi un profilo</div>
-                    </button>
-                </div>
-                <div class="background" v-show="showPopup === true">
-                    <div class="my-popup position-absolute">
-                        <form>
-                            <div class="mb-1">
-                                <label for="name-profile" class="form-label text-light">Nome profilo</label>
-                                <input type="text" class="form-control" id="name-profile" v-model="name">
-                            </div>
-                            <button type="button" class="btn btn-primary mt-2 "
-                                @click="$emit('newProfile', name), showPopup = false, name = ''">
-                                Aggiungi
-                            </button>
-                            <button type="button" class="btn btn-danger mt-2 mx-3" @click="showPopup = false">
-                                Indietro
-                            </button>
-                        </form>
+                    <div class="my-text-color mt-2">
+                        {{ profile.name }}
+                        <small v-if="!profile.adult && profile.name !== 'Bambini'" class="d-block">Bambini</small>
                     </div>
-                </div>
+                </button>
+                <button class="profile" @click="showPopup = true">
+                    <div class="profile-image">
+                        <i class="fa-solid fa-circle-plus my-text-color"></i>
+                    </div>
+                    <div class="my-text-color mt-2">Aggiungi un profilo</div>
+                </button>
             </section>
+
+            <div class="background" v-show="showPopup" @click.self="showPopup = false">
+                <form class="my-popup" @submit.prevent="add">
+                    <label for="name-profile" class="form-label text-light">Nome profilo</label>
+                    <input type="text" class="form-control" id="name-profile" v-model="name" ref="nameInput">
+                    <div class="form-check mt-2 text-light">
+                        <input class="form-check-input" type="checkbox" id="kids-profile" v-model="kids">
+                        <label class="form-check-label" for="kids-profile">Profilo per bambini</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Aggiungi</button>
+                    <button type="button" class="btn btn-danger mt-3 ms-3" @click="showPopup = false">Indietro</button>
+                </form>
+            </div>
         </main>
-    </body>
+    </div>
 </template>
 
 <script>
-import { store } from '../data/store.js'
+import { store, selectProfile, addProfile } from '../data/store.js'
 export default {
     name: 'LoginSection',
     data() {
@@ -50,60 +48,84 @@ export default {
             store,
             showPopup: false,
             name: '',
+            kids: false,
         }
-    }
-
+    },
+    watch: {
+        showPopup(open) {
+            if (open) this.$nextTick(() => this.$refs.nameInput?.focus())
+        },
+    },
+    methods: {
+        selectProfile,
+        add() {
+            addProfile(this.name, !this.kids)
+            this.showPopup = false
+            this.name = ''
+            this.kids = false
+        },
+    },
 }
 </script>
 
 <style lang="scss" scoped>
-body{
-    width: 100%;
-    height: 100vh;
-    background-color: rgb(37, 37, 37);
+// la schermata di login resta sempre scura, qualunque sia il tema scelto
+.login {
+    min-height: 100vh;
+    background-color: #141414;
+    color: #fff;
 }
-h1{
-    padding-top: 200px;
-    font-size: 5em;
+
+h1 {
+    padding-top: clamp(60px, 15vh, 200px);
+    padding-bottom: 2rem;
+    font-size: clamp(2rem, 6vw, 4rem);
 }
-.profile{
-    width: 200px;
-    height: 200px;
+
+.profile {
+    width: 180px;
+    margin: 1rem;
+    padding: 0;
+    background: none;
+    border: 0;
     cursor: pointer;
-    &:hover{
+    transition: transform 0.2s;
+
+    &:hover,
+    &:focus-visible {
         transform: scale(1.1);
     }
 }
-.profile-image{
+
+.profile-image {
     width: 150px;
     height: 150px;
-    
+    margin: 0 auto;
 }
-img{
+
+img {
     border-radius: 10px;
-    
 }
-i{
+
+i {
     font-size: 150px;
 }
-.my-text-color{
+
+.my-text-color {
     color: lightgray;
 }
-.my-popup{
-    width: 300px;
-    height: 200px;
+
+.my-popup {
+    position: absolute;
+    width: min(300px, 90vw);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
 }
-.background{
-    background-color: rgba(0, 0, 0, 0.592);
-    width: 100%;
-    height: 100vh;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 0;
-    left: 0;
+
+.background {
+    background-color: rgba(0, 0, 0, 0.6);
+    position: fixed;
+    inset: 0;
 }
 </style>

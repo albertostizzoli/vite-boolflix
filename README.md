@@ -1,57 +1,39 @@
-## ESERCIZIO DI OGGI: BOOLFLIX
-## nome repo: vite-boolflix
+# Boolflix
 
-## Milestone 0:
-Progettare la struttura del global state sulla linea degli esercizi svolti nei giorni precedenti.
+Un clone di Netflix fatto con Vue 3 e Vite, che usa le API di [The Movie Database (TMDB)](https://www.themoviedb.org/).
 
-## Milestone 1:
-Creare un layout base con una searchbar (una input e un button) in cui possiamo scrivere completamente o parzialmente il nome di un film. Possiamo, cliccando il  bottone, cercare sull’API tutti i film che contengono ciò che ha scritto l’utente.
-Vogliamo dopo la risposta dell’API visualizzare a schermo i seguenti valori per ogni film trovato: 
-Titolo
-Titolo Originale
-Lingua
-Voto
+## Cosa fa
 
-## Milestone 2:
-Trasformiamo la stringa statica della lingua in una vera e propria bandiera della nazione corrispondente, gestendo il caso in cui non abbiamo la bandiera della nazione ritornata dall’API (le flag non ci sono in FontAwesome).
+- **Profili** con scelta all'avvio, creazione di nuovi profili e profili per bambini (solo Animazione e Famiglia). I profili si salvano nel browser.
+- **Home** con banner (e trailer in autoplay muto), righe orizzontali scorrevoli, righe per genere e "Continua a guardare" (simulato: gli ultimi titoli aperti).
+- **Pagine** Serie TV, Film (filtri per genere e ordinamento), Nuovi e popolari, Sfoglia per lingua e La mia lista, con scroll infinito.
+- **Ricerca live** su film e serie insieme, con filtro per tipo e ordinamento.
+- **Dettaglio** in una modale con trailer, cast, generi, durata o stagioni e titoli simili. Il titolo aperto sta nella URL (`?titolo=movie-123`), quindi il link si può condividere e "indietro" chiude la modale.
+- **La mia lista** per ogni profilo, tema chiaro/scuro, layout responsive, stati di caricamento (skeleton) ed errore.
 
-Allarghiamo poi la ricerca anche alle serie tv. Con la stessa azione di ricerca dovremo prendere sia i film che corrispondono alla query, sia le serie tv, stando attenti ad avere alla fine dei valori simili (le serie e i film hanno campi nel JSON di risposta diversi, simili ma non sempre identici)
-Qui un esempio di chiamata per le serie tv:
-https://api.themoviedb.org/3/search/tv?api_key=e99307154c6dfb0b4750f6603256716d&language=it_IT&query=scrubs
+## Avvio
 
+```bash
+npm install
+cp .env.example .env     # poi inserisci la tua chiave TMDB
+npm run dev
+```
 
-## Milestone 3:
-In questa milestone come prima cosa aggiungiamo la copertina del film o della serie al nostro elenco. Ci viene passata dall’API solo la parte finale dell’URL, questo perché poi potremo generare da quella porzione di URL tante dimensioni diverse. Dovremo prendere quindi l’URL base delle immagini di TMDB: https://image.tmdb.org/t/p/ per poi aggiungere la dimensione che vogliamo generare (troviamo tutte le dimensioni possibili a questo link: https://www.themoviedb.org/talk/53c11d4ec3a3684cf4006400) per poi aggiungere la parte finale dell’URL passata dall’API.
-Esempio di URL:
-https://image.tmdb.org/t/p/w342/wwemzKWzjKYJFfCeiB57q3r4Bcm.png
+La chiave si ottiene gratis dalle impostazioni API del tuo account TMDB. Altri comandi: `npm run build`, `npm run preview`, `npm test`.
 
-Trasformiamo poi il voto da 1 a 10 decimale in un numero intero da 1 a 5, così da permetterci di stampare a schermo un numero di stelle piene che vanno da 1 a 5, lasciando le restanti vuote (troviamo le icone in FontAwesome).
-Arrotondiamo sempre per eccesso all’unità successiva, non gestiamo icone mezze piene (o mezze vuote :P)
+## Deploy (Netlify)
 
-## Milestone 4:
-Trasformiamo quello che abbiamo fatto fino ad ora in una vera e propria webapp, creando un layout completo simil-Netflix:
-Un header che contiene logo e search bar
-Dopo aver ricercato qualcosa nella searchbar, i risultati appaiono sotto forma di “card” in cui lo sfondo è rappresentato dall’immagine di copertina (consiglio la poster_path con w342)
-Andando con il mouse sopra una card (on hover), appaiono le informazioni aggiuntive già prese nei punti precedenti più la overview
+- Imposta la variabile d'ambiente `VITE_TMDB_API_KEY` nelle impostazioni del sito.
+- `public/_redirects` fa funzionare le URL del router (`/film`, `/cerca?q=...`) anche ricaricando la pagina.
 
-## Consigli:
-Andate in fila, seguendo le milestone, non pensate all’interfaccia grafica fino al punto 4
-Non pensate all’interfaccia grafica fino al punto 4 (si, l’ho scritto due volte), tutto può essere risolto con una <ul> non stilizzata
-Ricordatevi quanto imparato finora con le diverse esercitazioni:
-Affrontate sempre prima il caso base minimo, senza complicazioni (ad es. “Se il titolo originale è uguale al titolo, magari dovrei nasconderlo”, “Se faccio una ricerca che non ha nessun risultato dovrei scrivere qualcosa” sono domande da NON FARSI fino a quando non si è fatto completamente un caso base)
-Se ti viene volta di copiare/incollare codice, NON FARLO, fai una funzione! Quei pochi minuti risparmiati renderanno il tuo codice meno leggibile ed ogni volta che dovrai intervenire su quella parte perderai molto più tempo
-Prima di andare avanti, assicurati di aver risolto quella parte nel miglior modo possibile (codice non ripetuto, minimo codice possibile, funzioni chiare e riutilizzabili). Risparmierai tantissimo tempo risolvendo gli esercizi successivi
-Meglio risolvere una milestone in meno, ma con codice scritto bene
-Per avere la lista delle lingue utilizzare: https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
+> La chiave finisce comunque nel codice servito al browser, perché l'app è solo frontend. Per nasconderla del tutto servirebbe un piccolo backend che faccia da proxy.
 
-SE HAI FINITO LE MILESTONE PRECEDENTI E VUOI ANDARE OLTRE, PUOI FARE LE MILESTONE SUCCESSIVE, MA SONO FACOLTATIVE:
+## Struttura
 
-## Milestone 5 (Opzionale):
-Partendo da un film o da una serie, richiedere all'API quali sono gli attori che fanno parte del cast aggiungendo alla nostra scheda Film / Serie SOLO i primi 5 restituiti dall’API con Nome e Cognome, e i generi associati al film con questo schema: “Genere 1, Genere 2, …”.
-
-## Milestone 6 (Opzionale):
-Creare una lista di generi richiedendo quelli disponibili all'API e creare dei filtri con i generi tv e movie per mostrare/nascondere le schede ottenute con la ricerca.
-
-
-
-
+```
+src/
+  data/        store (profili, tema), api (chiamate TMDB), normalize, helpers, constants
+  router/      le rotte
+  views/       una pagina per rotta
+  components/  header, login e i componenti in main/ (card, righe, griglia, banner, modale)
+```

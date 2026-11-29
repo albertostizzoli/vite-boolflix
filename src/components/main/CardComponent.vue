@@ -1,170 +1,186 @@
 <template>
-    <div class="card-poster col-2">
-        <div class="card-first">
-            <div class="card-front">
-                <img :src="store.imageUrl + image" :alt="title" v-if="image">
-                <img src="/img/logo.jpeg" alt="Logo" v-else>
-            </div>
-            <div class="card-behind p-2">
-                <h2 class="mt-2">{{ title }}</h2>
-                <div class="d-flex justify-content-between align-items-end">
-                    <div class="nation">
-                        <p v-if="language === 'en'">
-                            <img src="/img/british-flag-12.gif" alt="british flag">
-                        </p>
-                        <p v-else-if="language === 'it'">
-                            <img src="/img/italian-flag-9.gif" alt="italian flag">
-                        </p>
-                        <p v-else-if="language === 'de'">
-                            <img src="/img/german-flag-3.gif" alt="german flag">
-                        </p>
-                        <p v-else-if="language === 'es'">
-                            <img src="/img/spanish-flag-17.gif" alt="spanish flag">
-                        </p>
-                        <p v-else-if="language === 'fr'">
-                            <img src="/img/france-flag.gif" alt="france flag">
-                        </p>
-                        <h5 v-else>{{ language }}</h5>
-                    </div>
-                    <div>
-                        <i :class="{ 'fa-solid fa-star-half-stroke': votes > 0 && votes < 1, 'fa-solid fa-star': votes > 0, 'fa-regular fa-star': votes === 0 }"></i>
-                        <i :class="{ 'fa-solid fa-star-half-stroke': votes > 1 && votes < 2, 'fa-solid fa-star': votes > 1, 'fa-regular fa-star': votes < 2 }"></i>
-                        <i :class="{ 'fa-solid fa-star-half-stroke': votes > 2 && votes < 3, 'fa-solid fa-star': votes > 2, 'fa-regular fa-star': votes < 3 }"></i>
-                        <i :class="{ 'fa-solid fa-star-half-stroke': votes > 3 && votes < 4, 'fa-solid fa-star': votes > 3, 'fa-regular fa-star': votes < 4 }"></i>
-                        <i :class="{ 'fa-solid fa-star-half-stroke': votes > 4 && votes < 5, 'fa-solid fa-star': votes > 4, 'fa-regular fa-star': votes < 5 }"></i>
-                        <span class="d-block"> {{ votes }}</span>
-                    </div>
-                </div>
-                <h4 class="mt-2" v-show="this.title !== this.original_title">
-                    <span class="fs-3">{{ original_title }}</span>
-                </h4>
-                <div class="plot text-white">
-                    {{ plot }}
-                </div>
-            </div>
+    <div class="card-poster" role="button" tabindex="0" :aria-label="item.title" @click="open"
+        @keydown.enter.prevent="open">
+        <img :src="store.imageUrl + item.image" :alt="item.title" loading="lazy" v-if="item.image">
+        <template v-else>
+            <img src="/img/logo.jpeg" alt="" loading="lazy">
+            <div class="fallback-title">{{ item.title }}</div>
+        </template>
+
+        <button class="list-btn" type="button" @click.stop="toggleMyList(item)" @keydown.enter.stop
+            :title="inList ? 'Rimuovi dalla mia lista' : 'Aggiungi alla mia lista'" :aria-pressed="inList">
+            <i :class="inList ? 'fa-solid fa-check' : 'fa-solid fa-plus'"></i>
+        </button>
+
+        <div class="card-info p-2">
+            <h5 class="mb-1">{{ item.title }}</h5>
+            <h6 class="original" v-if="item.originalTitle && item.title !== item.originalTitle">
+                {{ item.originalTitle }}
+            </h6>
+            <StarRating class="stars d-block my-1" :votes="item.votes" />
+            <p class="plot mb-0">{{ item.plot || 'Trama non disponibile.' }}</p>
+        </div>
+
+        <div class="progress-bar-fake" v-if="showProgress">
+            <span :style="{ width: progress + '%' }"></span>
         </div>
     </div>
 </template>
 
 <script>
-import { store } from '../../data/store.js';
+import { store, isInMyList, toggleMyList } from '../../data/store.js';
+import { fakeProgress, titleLocation } from '../../data/helpers.js';
+import StarRating from './StarRating.vue';
+
 export default {
     name: 'CardComponent',
+    components: {
+        StarRating,
+    },
     props: {
-        original_title: {
-            type: String,
+        item: {
+            type: Object,
             required: true,
         },
-
-        image: {
-            type: String,
-            required: true,
+        showProgress: {
+            type: Boolean,
+            default: false,
         },
-        title: {
-            type: String,
-            required: true,
-        },
-        votes: {
-            type: Number,
-            required: true,
-        },
-        language: {
-            type: String,
-            required: true,
-        },
-        plot: {
-            type: String,
-            required: true
-        }
     },
     data() {
         return {
             store,
         }
-    }
-
+    },
+    computed: {
+        inList() {
+            return isInMyList(this.item)
+        },
+        progress() {
+            return fakeProgress(this.item.tmdbId)
+        },
+    },
+    methods: {
+        toggleMyList,
+        open() {
+            this.$router.push(titleLocation(this.$route, this.item.type, this.item.tmdbId))
+        },
+    },
 }
 </script>
 
 <style lang="scss" scoped>
 .card-poster {
-    width: 300px;
-    height: 450px;
-    overflow: hidden;
-}
-
-.card-first {
     position: relative;
     width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: 1s;
-}
-
-.card-first:hover {
-    cursor: pointer;
-    transform: rotateY(180deg);
-}
-
-.card-front,
-.card-behind {
-    position: absolute;
-    height: 100%;
-    backface-visibility: hidden;
-}
-
-.card-front {
-    height: 100%;
-    width: 100%;
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-}
-
-.card-behind {
-    background: linear-gradient(315deg,
-            rgb(88, 87, 87) 50%,
-            rgb(63, 60, 60) 50%);
-    color: white;
-    transform: rotateY(180deg);
-}
-
-i {
-    color: white;
-}
-
-.nation {
-    width: 50px;
+    aspect-ratio: 2 / 3;
+    border-radius: 4px;
     overflow: hidden;
+    cursor: pointer;
+    background: var(--surface);
+    transition: transform 0.3s, box-shadow 0.3s;
 
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
+    &:hover,
+    &:focus-visible {
+        transform: scale(1.2);
+        z-index: 10;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
     }
+
+    &:hover .card-info,
+    &:focus-visible .card-info,
+    &:hover .list-btn,
+    &:focus-visible .list-btn,
+    .list-btn:focus-visible {
+        opacity: 1;
+    }
+}
+
+.card-poster>img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fallback-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent 60%);
+}
+
+.card-info {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    color: #fff;
+    font-size: 0.75rem;
+    overflow: hidden;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 40%, rgba(0, 0, 0, 0.6));
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    --star: #fff;
+}
+
+.original {
+    color: #c4c4c4;
+    font-size: 0.75rem;
+}
+
+.list-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 0.7rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+// sui dispositivi touch non esiste l'hover: il pulsante resta sempre visibile
+@media (hover: none) {
+    .list-btn {
+        opacity: 1;
+    }
+}
+
+.stars {
+    font-size: 0.7rem;
 }
 
 .plot {
-    height: 100px;
-    width: 100%;
-    overflow-y: scroll;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-::-webkit-scrollbar {
-    width: 10px;
-}
+.progress-bar-fake {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    z-index: 3;
 
-::-webkit-scrollbar-track {
-    box-shadow: inset 0 0 5px grey;
-    border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-    background: white;
-    border-radius: 10px;
+    span {
+        display: block;
+        height: 100%;
+        background: #e50914;
+    }
 }
 </style>

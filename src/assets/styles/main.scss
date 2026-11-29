@@ -7,5 +7,140 @@ $fa-font-path: '../webfonts';
 @import '@fortawesome/fontawesome-free/scss/regular.scss';
 @import '@fortawesome/fontawesome-free/scss/brands.scss';
 
-@import 'bootstrap/scss/bootstrap'
+@import 'bootstrap/scss/bootstrap';
 
+// Tema scuro (default) e chiaro
+:root {
+  --bg: #141414;
+  --surface: #1f1f1f;
+  --fg: #ffffff;
+  --muted: #b3b3b3;
+  --border: rgba(255, 255, 255, 0.15);
+  --header-bg: #000000;
+  --star: #ffffff;
+}
+
+:root[data-theme='light'] {
+  --bg: #f4f4f4;
+  --surface: #ffffff;
+  --fg: #141414;
+  --muted: #555555;
+  --border: rgba(0, 0, 0, 0.15);
+  --header-bg: #ffffff;
+  --star: #e0a800;
+}
+
+// Scrollbar in tinta con il tema, per la pagina e per ogni area scorrevole (modale compresa)
+:root {
+  --scroll-thumb: #5a5a5a;
+  --scroll-thumb-hover: #8a8a8a;
+}
+
+:root[data-theme='light'] {
+  --scroll-thumb: #b0b0b0;
+  --scroll-thumb-hover: #8a8a8a;
+}
+
+html {
+  // lo spazio della scrollbar resta riservato: aprendo la modale (che blocca lo scroll) la pagina non "salta"
+  scrollbar-gutter: stable;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+// Browser senza supporto a scrollbar-color
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 10px;
+
+    &:hover {
+      background: var(--scroll-thumb-hover);
+    }
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow-x: hidden;
+}
+
+// Pagine con filtri
+.page {
+  padding: 24px;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+
+  .form-select {
+    width: auto;
+    max-width: 100%;
+  }
+}
+
+.state-message {
+  color: var(--muted);
+  padding: 1.5rem 0;
+}
+
+// Griglia di locandine, usata da ricerca, filtri e "La mia lista"
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 24px 12px;
+}
+
+// Segnaposto animato mentre i dati si caricano
+.skeleton {
+  aspect-ratio: 2 / 3;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--surface) 25%, var(--border) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// Transizione tra pagine e modale
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,77 +1,61 @@
 <template>
-  <div v-show="startLogin">
-    <LoginSection @newProfile="newProfile" @showApp="showApp = true, startLogin = false" />
-  </div>
-  <div v-show="showApp">
-      <header class="w-100 p-4 bg-black">
-        <HeaderSection @search="playMoviesandSeries"/>
-      </header>
-      <main>
-        <div class="box">
-          <MainSection />
-        </div>
-      </main>
-  </div>
+  <LoginSection v-if="!store.activeProfile" />
+  <template v-else>
+    <header class="site-header sticky-top px-4 py-2">
+      <HeaderSection />
+    </header>
+    <main>
+      <router-view v-slot="{ Component, route }">
+        <transition name="fade" mode="out-in">
+          <component :is="Component" :key="route.path" />
+        </transition>
+      </router-view>
+    </main>
+    <!-- la modale di dettaglio vive nella URL (?titolo=movie-123): link condivisibili e "indietro" che la chiude -->
+    <transition name="fade">
+      <DetailModal v-if="modalTitle" :type="modalTitle.type" :tmdbId="modalTitle.tmdbId" :autoplay="autoplay"
+        @close="closeModal" />
+    </transition>
+  </template>
 </template>
 
 <script>
 import HeaderSection from './components/HeaderSection.vue';
 import LoginSection from './components/LoginSection.vue';
-import MainSection from './components/MainSection.vue';
-import axios from 'axios'
+import DetailModal from './components/main/DetailModal.vue';
 import { store } from './data/store.js';
+import { closeLocation, parseTitle } from './data/helpers.js';
 export default {
   name: 'App',
   components: {
-    MainSection,
     LoginSection,
     HeaderSection,
+    DetailModal,
   },
   data() {
     return {
-      showApp: false,
-      startLogin: true
+      store,
     }
   },
-  methods: {
-    playMoviesandSeries() {
-      const movieUrl = store.apiUrl + store.endPoint.movie
-      axios.get(movieUrl, { params: store.params }).then((res) => {
-        console.log(res.data.results);
-        store.movieList = res.data.results
-      })
-      const seriesUrl = store.apiUrl + store.endPoint.series
-      axios.get(seriesUrl, { params: store.params }).then((res) => {
-        console.log(res.data.results);
-        store.seriesList = res.data.results
-      })
-      store.params.query = '';
+  computed: {
+    modalTitle() {
+      return parseTitle(this.$route.query.titolo)
     },
-    newProfile(name){
-        if(name.trim() !== ''){
-            store.listProfiles.push({
-                id: store.listProfiles.length + 1,
-                name: name,
-                profilePic: '/img/default-profile-picture1.jpg'
-            })
-            console.log(store.listProfiles);
-        }
-      },
+    autoplay() {
+      return this.$route.query.play === '1'
+    },
   },
-  created() {
-    this.playMoviesandSeries();
+  methods: {
+    closeModal() {
+      this.$router.replace(closeLocation(this.$route))
+    },
   },
 }
 </script>
 
 <style lang="scss" scoped>
-.box{
-  max-width: 1200px;
-  margin: 0 auto;
+.site-header {
+  background: linear-gradient(to bottom, var(--header-bg) 70%, transparent);
+  z-index: 1020;
 }
-
-main{
-  background-color: rgba(0,0,0,0.5);
-}
-
 </style>
