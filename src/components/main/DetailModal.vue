@@ -24,21 +24,23 @@
                             allow="autoplay; encrypted-media; fullscreen"></iframe>
                         <template v-else>
                             <img v-if="item.backdrop" :src="store.backdropUrl + item.backdrop" :alt="item.title">
-                            <div class="media-shade"></div>
-                            <div class="media-actions">
-                                <h2 class="fw-bold">{{ item.title }}</h2>
-                                <button class="btn btn-light fw-bold me-2" v-if="trailerKey" @click="playing = true">
-                                    <i class="fa-solid fa-play me-2"></i>Trailer
-                                </button>
-                                <button class="btn btn-outline-light fw-bold" @click="toggleMyList(item)">
-                                    <i :class="inList ? 'fa-solid fa-check me-2' : 'fa-solid fa-plus me-2'"></i>
-                                    {{ inList ? 'Nella mia lista' : 'La mia lista' }}
-                                </button>
-                            </div>
+                            <button class="play-big" v-if="trailerKey" @click="playing = true"
+                                aria-label="Guarda il trailer">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                            <span class="no-trailer" v-else>Trailer non disponibile</span>
                         </template>
                     </div>
 
                     <div class="body p-4">
+                        <h2 class="fw-bold">{{ item.title }}</h2>
+                        <div class="mb-3">
+                            <button class="btn btn-outline-light fw-bold" :class="{ 'btn-light': inList }"
+                                @click="toggleMyList(item)">
+                                <i :class="inList ? 'fa-solid fa-check me-2' : 'fa-solid fa-plus me-2'"></i>
+                                {{ inList ? 'Nella mia lista' : 'Aggiungi alla mia lista' }}
+                            </button>
+                        </div>
                         <div class="meta d-flex flex-wrap align-items-center gap-3 mb-3">
                             <StarRating :votes="item.votes" />
                             <span v-if="item.year">{{ item.year }}</span>
@@ -116,7 +118,8 @@ export default {
             return !!this.item && isInMyList(this.item)
         },
         embedUrl() {
-            return `https://www.youtube.com/embed/${this.trailerKey}?autoplay=1&rel=0`
+            // senza un click dell'utente i browser bloccano l'audio in autoplay: parte muto, con "Riproduci" no
+            return `https://www.youtube.com/embed/${this.trailerKey}?autoplay=1&rel=0&playsinline=1&mute=${this.autoplay ? 0 : 1}`
         },
         duration() {
             const d = this.details
@@ -183,7 +186,9 @@ export default {
                     this.item = normalize(data, this.type)
                     this.trailerKey = pickTrailer(data.videos?.results)
                     this.similar = normalizeList(data.similar?.results, this.type)
-                    this.playing = this.autoplay && !!this.trailerKey
+                    // il trailer parte da solo, a meno che si preferisca meno movimento
+                    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    this.playing = !!this.trailerKey && (this.autoplay || !reduceMotion)
                     this.loading = false
                     addRecent(this.item)
                     this.$refs.box?.scrollTo({ top: 0 })
@@ -251,21 +256,28 @@ export default {
     }
 }
 
-.media-shade {
+.play-big {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, var(--surface), transparent 60%);
+    top: 50%;
+    left: 50%;
+    width: 72px;
+    height: 72px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 3px solid #fff;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 1.6rem;
 }
 
-.media-actions {
+.no-trailer {
     position: absolute;
     left: 24px;
-    right: 24px;
     bottom: 16px;
-
-    h2 {
-        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
-    }
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.7);
+    font-size: 0.9rem;
 }
 
 .muted {

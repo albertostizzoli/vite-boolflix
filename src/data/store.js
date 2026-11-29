@@ -2,6 +2,7 @@ import { reactive, watch } from 'vue'
 
 const PROFILES_KEY = 'boolflix.profiles'
 const THEME_KEY = 'boolflix.theme'
+const ACTIVE_KEY = 'boolflix.activeProfile'
 const MAX_RECENT = 20
 
 // localStorage può non essere disponibile (navigazione privata, dati bloccati): non deve rompere l'app
@@ -41,6 +42,16 @@ const defaultProfiles = [
 
 const savedProfiles = load(PROFILES_KEY, defaultProfiles)
 
+// il profilo attivo resta anche ricaricando la pagina (ma non chiudendo la scheda)
+function loadActiveProfile() {
+    try {
+        const id = Number(sessionStorage.getItem(ACTIVE_KEY))
+        return savedProfiles.some((profile) => profile.id === id) ? id : null
+    } catch {
+        return null
+    }
+}
+
 export const store = reactive({
     imageUrl: 'https://image.tmdb.org/t/p/w342',
     backdropUrl: 'https://image.tmdb.org/t/p/w1280',
@@ -49,7 +60,7 @@ export const store = reactive({
     // ogni profilo ha la sua lista e i titoli aperti di recente
     listProfiles: savedProfiles.map((profile) => ({ myList: [], recent: [], ...profile })),
     // nessun profilo attivo = schermata di login
-    activeProfileId: null,
+    activeProfileId: loadActiveProfile(),
     theme: load(THEME_KEY, 'dark'),
 
     get activeProfile() {
@@ -61,6 +72,15 @@ export const store = reactive({
 })
 
 watch(() => store.listProfiles, (profiles) => save(PROFILES_KEY, profiles), { deep: true })
+
+watch(() => store.activeProfileId, (id) => {
+    try {
+        if (id === null) sessionStorage.removeItem(ACTIVE_KEY)
+        else sessionStorage.setItem(ACTIVE_KEY, String(id))
+    } catch {
+        // senza sessionStorage il profilo si perde solo al refresh
+    }
+})
 
 watch(
     () => store.theme,

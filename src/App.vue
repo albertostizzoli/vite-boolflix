@@ -1,7 +1,7 @@
 <template>
   <LoginSection v-if="!store.activeProfile" />
   <template v-else>
-    <header class="site-header sticky-top px-4 py-2">
+    <header class="site-header sticky-top">
       <HeaderSection />
     </header>
     <main>
@@ -55,6 +55,8 @@ export default {
 
 <style lang="scss" scoped>
 .site-header {
+  // più spazio attorno alla navbar (i lati restano allineati al contenuto, che ha 24px)
+  padding: 22px 24px;
   background: linear-gradient(to bottom, var(--header-bg) 70%, transparent);
   z-index: 1020;
 }

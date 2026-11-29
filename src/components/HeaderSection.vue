@@ -149,7 +149,7 @@ export default {
 }
 
 .nav-link-item {
-    padding: 4px 8px;
+    padding: 6px 12px;
     color: var(--muted);
     text-decoration: none;
     white-space: nowrap;

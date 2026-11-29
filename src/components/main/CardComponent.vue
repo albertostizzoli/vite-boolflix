@@ -12,15 +12,6 @@
             <i :class="inList ? 'fa-solid fa-check' : 'fa-solid fa-plus'"></i>
         </button>
 
-        <div class="card-info p-2">
-            <h5 class="mb-1">{{ item.title }}</h5>
-            <h6 class="original" v-if="item.originalTitle && item.title !== item.originalTitle">
-                {{ item.originalTitle }}
-            </h6>
-            <StarRating class="stars d-block my-1" :votes="item.votes" />
-            <p class="plot mb-0">{{ item.plot || 'Trama non disponibile.' }}</p>
-        </div>
-
         <div class="progress-bar-fake" v-if="showProgress">
             <span :style="{ width: progress + '%' }"></span>
         </div>
@@ -30,13 +21,9 @@
 <script>
 import { store, isInMyList, toggleMyList } from '../../data/store.js';
 import { fakeProgress, titleLocation } from '../../data/helpers.js';
-import StarRating from './StarRating.vue';
 
 export default {
     name: 'CardComponent',
-    components: {
-        StarRating,
-    },
     props: {
         item: {
             type: Object,
@@ -87,8 +74,6 @@ export default {
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
     }
 
-    &:hover .card-info,
-    &:focus-visible .card-info,
     &:hover .list-btn,
     &:focus-visible .list-btn,
     .list-btn:focus-visible {
@@ -113,26 +98,6 @@ export default {
     background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent 60%);
 }
 
-.card-info {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 0.3s;
-    color: #fff;
-    font-size: 0.75rem;
-    overflow: hidden;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 40%, rgba(0, 0, 0, 0.6));
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    --star: #fff;
-}
-
-.original {
-    color: #c4c4c4;
-    font-size: 0.75rem;
-}
-
 .list-btn {
     position: absolute;
     top: 6px;
@@ -154,18 +119,6 @@ export default {
     .list-btn {
         opacity: 1;
     }
-}
-
-.stars {
-    font-size: 0.7rem;
-}
-
-.plot {
-    display: -webkit-box;
-    -webkit-line-clamp: 5;
-    line-clamp: 5;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
 }
 
 .progress-bar-fake {
